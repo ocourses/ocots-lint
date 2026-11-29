@@ -18,3 +18,23 @@ def test_perimetre(tmp_path, monkeypatch):
     assert [(f, l) for f, l, _ in regle_C5(["poly"])] == [("poly/ch1.tex", 4)]
     assert [(f, l) for f, l, _ in regle_C5(["td/td1.tex"])] == [("td/td1.tex", 2)]
     assert len(list(regle_C5(["."]))) == 2
+
+
+def test_externaldocument(tmp_path, monkeypatch):
+    """Un renvoi `comp-chap:x`, préfixé par `\\externaldocument[comp-]`, cite
+    `chap:x` de l'autre document ; sans déclaration, il ne cite rien."""
+    (tmp_path / "poly").mkdir()
+    (tmp_path / "poly" / "complements.tex").write_text(
+        "\\chapter{RK}\\label{chap:rk}\n\\chapter{Autre}\\label{chap:autre}\n",
+        encoding="utf-8")
+    main = tmp_path / "poly" / "main.tex"
+    main.write_text(
+        "% \\externaldocument[ghost-]{build/x}\n"
+        "\\externaldocument[comp-]{build/complements}\n"
+        "Voir le Chapitre~\\ref{comp-chap:rk} et~\\ref{ghost-chap:autre}.\n",
+        encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert [(f, l) for f, l, _ in regle_C5(["poly/complements.tex"])] == [
+        ("poly/complements.tex", 2)]
+    main.write_text("Voir le Chapitre~\\ref{comp-chap:rk}.\n", encoding="utf-8")
+    assert len(list(regle_C5(["poly/complements.tex"]))) == 2
