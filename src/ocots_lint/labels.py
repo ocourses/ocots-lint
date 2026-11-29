@@ -243,12 +243,40 @@ def lire(chemin, v):
     return labels, renvois
 
 
+RE_EXTERNE = re.compile(r"\\externaldocument\s*\[([^\]]*)\]")
+
+
+def _prefixes_externes(chemin):
+    """Préfixes déclarés par `\\externaldocument[préfixe]{…}` dans ce fichier."""
+    try:
+        with open(chemin, encoding="utf-8", errors="replace") as f:
+            texte = sans_commentaires(f.read())
+    except OSError:
+        return set()
+    return {m.group(1).strip() for m in RE_EXTERNE.finditer(texte)} - {""}
+
+
+def _sans_prefixe_externe(renvois, prefixes):
+    """Pour chaque renvoi `\\ref{comp-chap:x}` dont le préfixe est celui d'un
+    `\\externaldocument[comp-]`, le renvoi correspondant à la clé de l'autre
+    document (`chap:x`), qui le compte comme cité (C5)."""
+    for r in renvois:
+        for p in prefixes:
+            if r.cle.startswith(p) and len(r.cle) > len(p):
+                yield Renvoi(r.cle[len(p):], r.fichier, r.ligne, r.commande, r.niveau)
+
+
 def index_du_cours(v, racine="."):
     """(labels, renvois) de tout le cours sous `racine` — le croisement de
-    P12 porte sur le cours entier, quel que soit le périmètre vérifié."""
-    labels, renvois = [], []
+    P12 porte sur le cours entier, quel que soit le périmètre vérifié.
+
+    Un renvoi `comp-chap:x`, préfixé par un `\\externaldocument[comp-]{…}`,
+    cite aussi `chap:x` : c'est l'autre document qui porte le label."""
+    labels, renvois, prefixes = [], [], set()
     for chemin in sources([racine]):
         lus, cites = lire(chemin, v)
         labels.extend(lus)
         renvois.extend(cites)
+        prefixes |= _prefixes_externes(chemin)
+    renvois.extend(_sans_prefixe_externe(list(renvois), prefixes))
     return labels, renvois

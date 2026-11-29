@@ -10,6 +10,9 @@ au moment du tag.
 
 ## Non publié
 
+- **`C5` lit `\externaldocument`** : un renvoi `\ref{comp-chap:x}`, préfixé par
+  `\externaldocument[comp-]{…}`, cite aussi `chap:x` de l'autre document. Un label d'un
+  document compagnon (Compléments cités depuis le poly) n'est plus signalé « jamais cité ».
 - **Relais : la liste de la PR dit quand** (#27) : « Avant de fusionner » (CI, relire l'entrée) et
   « Après la fusion » (la version se choisit dans la PR `chore(release)` des conventions, le tag
   se pose sur son merge). Elle mêlait les deux.
