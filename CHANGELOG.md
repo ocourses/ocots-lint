@@ -10,6 +10,15 @@ au moment du tag.
 
 ## Non publié
 
+---
+
+## v0.12.0 — 2026-11-29
+
+C5 lit `\externaldocument` (labels d'un document compagnon, comme les Compléments cités depuis
+le poly) ; quatre vérificateurs s'ajoutent (`TD8`, `TD3`, `EX3`, `SL8`) ; `extraire --exercices`,
+`couverture --support exam` et le support d'un fichier complètent l'outillage. Une montée depuis
+v0.11.0 peut **faire apparaître** des trouvailles de `TD8`, `TD3`, `EX3` et `SL8` (voir leurs entrées).
+
 - **`C5` lit `\externaldocument`** : un renvoi `\ref{comp-chap:x}`, préfixé par
   `\externaldocument[comp-]{…}`, cite aussi `chap:x` de l'autre document. Un label d'un
   document compagnon (Compléments cités depuis le poly) n'est plus signalé « jamais cité ».
