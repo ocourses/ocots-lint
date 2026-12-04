@@ -10,6 +10,14 @@ au moment du tag.
 
 ## Non publié
 
+- **Vocabulaire du template v1.19.0** : la copie embarquée suit `vocabulaire.json`
+  de v1.19.0, dont la famille `corrige` qui accueille `correction` et ses alias
+  depuis le template v1.16.0. Le corrigé est reconnu par sa famille — un cours
+  qui ajoute un environnement à `corrige` dans son template est vu sans toucher
+  à l'outil — et par son nom canonique pour un cours épinglant un template
+  antérieur. Sans ce relais, `TD8` et `extraire --exercices` ne voyaient plus
+  les corrigés d'un cours à jour.
+
 ---
 
 ## v0.12.0 — 2026-11-29

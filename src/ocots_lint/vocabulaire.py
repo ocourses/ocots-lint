@@ -30,11 +30,13 @@ SCHEMA = 1
 FICHIER = os.path.join("template", "vocabulaire.json")
 EMBARQUE = Path(__file__).parent / "donnees" / "vocabulaire.json"
 
-QUESTION = "question"           # famille : question, sous-question, corrigé
-# Le seul nom d'environnement du template que l'outil connaît : le
-# vocabulaire ne distingue pas encore le corrigé de la question (décision
-# 0009). À retirer quand le template publiera une famille pour les corrigés.
-CORRIGE = "correction"
+QUESTION = "question"           # famille : question, sous-question
+# Le seul environnement du template nommé dans l'outil (décision 0009,
+# point 4). Le corrigé a sa famille « corrige » depuis le template v1.16.0 ;
+# avant, il était rangé dans « question » et seul son nom canonique le
+# distinguait — un cours qui épingle un vieux template reste reconnu.
+CORRIGE = "correction"          # nom canonique
+CORRIGE_FAMILLE = "corrige"
 
 
 class VocabulaireIllisible(Exception):
@@ -63,11 +65,12 @@ class Vocabulaire:
         return e["alias_de"] if e and "alias_de" in e else nom
 
     def est_corrige(self, nom):
-        """Vrai pour le corrigé d'une question (TD8). Le vocabulaire range
-        question, sous-question et corrigé dans une même famille : seul le nom
-        canonique les distingue (décision 0009, point 4)."""
-        return (self.famille(nom) == QUESTION
-                and self.canonique(nom) == CORRIGE)
+        """Vrai pour le corrigé d'une question (TD8) : un environnement de la
+        famille « corrige », ou le canonique « correction » des vocabulaires
+        antérieurs au template v1.16.0, qui la rangeaient dans « question »
+        (décision 0009, point 4)."""
+        return (self.famille(nom) == CORRIGE_FAMILLE
+                or self.canonique(nom) == CORRIGE)
 
     def noms(self, *familles):
         """Les environnements de ces familles, alias compris."""

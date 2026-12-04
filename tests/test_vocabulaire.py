@@ -150,7 +150,7 @@ EN_ATTENTE = set()
 # motifs de P3 et C4 (prose française), « correction » (voie de correction,
 # messages de `nettoyer`). Ce ne sont pas des noms d'environnement — sauf
 # `vocabulaire.CORRIGE`, seule exception voulue (décision 0009, point 4) :
-# le vocabulaire ne distingue pas encore le corrigé de la question.
+# le nom canonique reconnaît le corrigé des templates antérieurs à v1.16.0.
 FRANCAIS = {"proposition", "correction"}
 
 
@@ -194,9 +194,31 @@ def test_nom_canonique_d_un_alias(cours):
 
 
 def test_le_corrige_se_distingue_de_la_question(cours):
-    """Décision 0009, point 4 : même famille, seul le nom canonique les
-    distingue."""
+    """La famille « corrige » distingue le corrigé de la question."""
     v = vocabulaire.charger()
     assert {n for n in v.environnements if v.est_corrige(n)} == {
         "correction", "mycorr", "mycorrection"}
     assert not v.est_corrige("subquestion")
+
+
+def test_corrige_reconnu_par_sa_famille(cours):
+    """Un environnement ajouté à la famille « corrige » dans le template du
+    cours est vu comme un corrigé, quel que soit son nom canonique."""
+    doc = embarque()
+    doc["environnements"]["corrigedetaille"] = {"famille": "corrige"}
+    poser(cours, doc)
+    assert vocabulaire.charger().est_corrige("corrigedetaille")
+
+
+def test_corrige_d_un_template_anterieur_a_v1_16_0(cours):
+    """Décision 0009, point 4 : avant la famille « corrige », la correction
+    était rangée dans « question » et seul le nom canonique la distinguait —
+    un cours qui épingle un tel template garde la détection."""
+    doc = embarque()
+    del doc["familles"]["corrige"]
+    doc["environnements"]["correction"]["famille"] = "question"
+    poser(cours, doc)
+    v = vocabulaire.charger()
+    assert {n for n in v.environnements if v.est_corrige(n)} == {
+        "correction", "mycorr", "mycorrection"}
+    assert not v.est_corrige("question")
